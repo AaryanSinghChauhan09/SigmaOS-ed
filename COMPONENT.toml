@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-ed"
 tier = 2
-stability = "scaffold"
+stability = "implemented"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "ed(1)-compatible line editor"
@@ -12,6 +12,6 @@ provides = ["component"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Implemented"
+test_evidence = "10 integration tests pass; CLI verified"
+next_milestone = "Undo tree, ex-mode compatibility"
