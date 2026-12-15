@@ -129,11 +129,7 @@ impl Editor {
                 if n == pos + 1 {
                     return Err(ComponentError::BadAddress);
                 }
-                let base = if sign < 0 {
-                    self.current.max(1) as i64
-                } else {
-                    self.current.max(1) as i64
-                };
+                let base = self.current.max(1) as i64;
                 let target = (base + sign * v).clamp(1, self.last().max(1) as i64) as usize;
                 Ok((target, n))
             }
@@ -206,9 +202,9 @@ impl Editor {
             if trimmed == "." {
                 break;
             }
-            if trimmed.starts_with("\\") {
+            if let Some(rest) = trimmed.strip_prefix('\\') {
                 // \-escapes first char in input mode
-                text.push(trimmed[1..].to_string());
+                text.push(rest.to_string());
             } else {
                 text.push(trimmed.to_string());
             }
@@ -378,11 +374,6 @@ impl Editor {
             }
             '/' | '?' => {
                 // Search command with embedded pattern.
-                let (a1x, a2x, p2) = match self.parse_addresses(&format!("{},{}", cmdline, cmdline))
-                {
-                    _ => (range.0, range.1, pos),
-                };
-                let _ = (a1x, a2x, p2);
                 // Re-search using pattern after cmd char until same delim.
                 let pat_end = arg.find(cmd).unwrap_or(arg.len());
                 let pat = &arg[..pat_end];
