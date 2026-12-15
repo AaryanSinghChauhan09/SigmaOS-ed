@@ -76,7 +76,9 @@ impl Editor {
 
     /// Write buffer to file.
     pub fn write_to(&mut self, path: Option<&PathBuf>) -> ComponentResult<usize> {
-        let target = path.cloned().or_else(|| self.filename.clone())
+        let target = path
+            .cloned()
+            .or_else(|| self.filename.clone())
             .ok_or_else(|| ComponentError::Unimplemented("no filename".into()))?;
         let mut data = self.lines.join("\n");
         if !data.is_empty() {
@@ -127,14 +129,20 @@ impl Editor {
                 if n == pos + 1 {
                     return Err(ComponentError::BadAddress);
                 }
-                let base = if sign < 0 { self.current.max(1) as i64 } else { self.current.max(1) as i64 };
+                let base = if sign < 0 {
+                    self.current.max(1) as i64
+                } else {
+                    self.current.max(1) as i64
+                };
                 let target = (base + sign * v).clamp(1, self.last().max(1) as i64) as usize;
                 Ok((target, n))
             }
             '/' | '?' => {
                 let delim = c;
                 let start = pos + 1;
-                let end = s[start..].find(delim).map(|i| start + i)
+                let end = s[start..]
+                    .find(delim)
+                    .map(|i| start + i)
                     .ok_or(ComponentError::BadAddress)?;
                 let pat = &s[start..end];
                 let re = Regex::new(pat).map_err(|_| ComponentError::BadAddress)?;
@@ -142,11 +150,18 @@ impl Editor {
                 let dir_forward = delim == '/';
                 let cur = self.current.max(1);
                 let found = if dir_forward {
-                    (cur + 1..=self.last()).find(|&i| re.is_match(&self.lines[i - 1]))
+                    (cur + 1..=self.last())
+                        .find(|&i| re.is_match(&self.lines[i - 1]))
                         .or_else(|| (1..cur).find(|&i| re.is_match(&self.lines[i - 1])))
                 } else {
-                    (1..cur).rev().find(|&i| re.is_match(&self.lines[i - 1]))
-                        .or_else(|| (cur + 1..=self.last()).rev().find(|&i| re.is_match(&self.lines[i - 1])))
+                    (1..cur)
+                        .rev()
+                        .find(|&i| re.is_match(&self.lines[i - 1]))
+                        .or_else(|| {
+                            (cur + 1..=self.last())
+                                .rev()
+                                .find(|&i| re.is_match(&self.lines[i - 1]))
+                        })
                 };
                 match found {
                     Some(i) => Ok((i, end + 1)),
@@ -245,11 +260,20 @@ impl Editor {
                 Ok(re) => {
                     let cur = self.current.max(1);
                     let found = if delim == '/' {
-                        (cur + 1..=self.last()).find(|&k| re.is_match(&self.lines[k - 1]))
-                            .or_else(|| (1..=self.last()).find(|&k| re.is_match(&self.lines[k - 1])))
+                        (cur + 1..=self.last())
+                            .find(|&k| re.is_match(&self.lines[k - 1]))
+                            .or_else(|| {
+                                (1..=self.last()).find(|&k| re.is_match(&self.lines[k - 1]))
+                            })
                     } else {
-                        (1..cur).rev().find(|&k| re.is_match(&self.lines[k - 1]))
-                            .or_else(|| (cur..=self.last()).rev().find(|&k| re.is_match(&self.lines[k - 1])))
+                        (1..cur)
+                            .rev()
+                            .find(|&k| re.is_match(&self.lines[k - 1]))
+                            .or_else(|| {
+                                (cur..=self.last())
+                                    .rev()
+                                    .find(|&k| re.is_match(&self.lines[k - 1]))
+                            })
                     };
                     match found {
                         Some(k) => {
@@ -354,7 +378,8 @@ impl Editor {
             }
             '/' | '?' => {
                 // Search command with embedded pattern.
-                let (a1x, a2x, p2) = match self.parse_addresses(&format!("{},{}", cmdline, cmdline)) {
+                let (a1x, a2x, p2) = match self.parse_addresses(&format!("{},{}", cmdline, cmdline))
+                {
                     _ => (range.0, range.1, pos),
                 };
                 let _ = (a1x, a2x, p2);
@@ -364,11 +389,20 @@ impl Editor {
                 if let Ok(re) = Regex::new(pat) {
                     let cur = self.current.max(1);
                     let found = if cmd == '/' {
-                        (cur + 1..=self.last()).find(|&i| re.is_match(&self.lines[i - 1]))
-                            .or_else(|| (1..=self.last()).find(|&i| re.is_match(&self.lines[i - 1])))
+                        (cur + 1..=self.last())
+                            .find(|&i| re.is_match(&self.lines[i - 1]))
+                            .or_else(|| {
+                                (1..=self.last()).find(|&i| re.is_match(&self.lines[i - 1]))
+                            })
                     } else {
-                        (1..cur).rev().find(|&i| re.is_match(&self.lines[i - 1]))
-                            .or_else(|| (cur..=self.last()).rev().find(|&i| re.is_match(&self.lines[i - 1])))
+                        (1..cur)
+                            .rev()
+                            .find(|&i| re.is_match(&self.lines[i - 1]))
+                            .or_else(|| {
+                                (cur..=self.last())
+                                    .rev()
+                                    .find(|&i| re.is_match(&self.lines[i - 1]))
+                            })
                     };
                     match found {
                         Some(i) => {
@@ -385,7 +419,11 @@ impl Editor {
             }
             'w' => {
                 let fname = arg.trim();
-                let p = if fname.is_empty() { None } else { Some(&PathBuf::from(fname)) };
+                let p = if fname.is_empty() {
+                    None
+                } else {
+                    Some(&PathBuf::from(fname))
+                };
                 match self.write_to(p) {
                     Ok(n) => {
                         let _ = writeln!(out, "{n}");
@@ -428,15 +466,28 @@ impl Editor {
                 let _ = writeln!(
                     out,
                     "{}",
-                    self.filename.as_ref().map(|p| p.display().to_string()).unwrap_or_default()
+                    self.filename
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default()
                 );
             }
             'm' => {
                 // Move range after address `arg`.
-                let dest = self.parse_addr(arg.trim_start(), 0).map(|t| t.0).unwrap_or(range.1);
+                let dest = self
+                    .parse_addr(arg.trim_start(), 0)
+                    .map(|t| t.0)
+                    .unwrap_or(range.1);
                 self.checkpoint();
-                let block: Vec<String> = self.lines.drain(range.0 - 1..range.1.min(self.len())).collect();
-                let adj = if dest > range.1 { dest - block.len() } else { dest };
+                let block: Vec<String> = self
+                    .lines
+                    .drain(range.0 - 1..range.1.min(self.len()))
+                    .collect();
+                let adj = if dest > range.1 {
+                    dest - block.len()
+                } else {
+                    dest
+                };
                 let at = adj.min(self.lines.len());
                 for (i, l) in block.iter().enumerate() {
                     self.lines.insert(at + i, l.clone());
@@ -446,9 +497,13 @@ impl Editor {
             }
             't' => {
                 if self.last_repl {
-                    let dest = self.parse_addr(arg.trim_start(), 0).map(|t| t.0).unwrap_or(range.1);
+                    let dest = self
+                        .parse_addr(arg.trim_start(), 0)
+                        .map(|t| t.0)
+                        .unwrap_or(range.1);
                     self.checkpoint();
-                    let block: Vec<String> = self.lines[range.0 - 1..range.1.min(self.len())].to_vec();
+                    let block: Vec<String> =
+                        self.lines[range.0 - 1..range.1.min(self.len())].to_vec();
                     let at = dest.min(self.lines.len());
                     for (i, l) in block.iter().enumerate() {
                         self.lines.insert(at + i, l.clone());
@@ -462,11 +517,21 @@ impl Editor {
                 self.current = range.1.min(self.len().max(1));
             }
             'j' => {
-                let dest = self.parse_addr(arg.trim_start(), 0).map(|t| t.0).unwrap_or(range.1);
+                let dest = self
+                    .parse_addr(arg.trim_start(), 0)
+                    .map(|t| t.0)
+                    .unwrap_or(range.1);
                 self.checkpoint();
-                let block: Vec<String> = self.lines.drain(range.0 - 1..range.1.min(self.len())).collect();
+                let block: Vec<String> = self
+                    .lines
+                    .drain(range.0 - 1..range.1.min(self.len()))
+                    .collect();
                 let joined = block.join(" ");
-                let adj = if dest > range.1 { dest - block.len() + 1 } else { dest };
+                let adj = if dest > range.1 {
+                    dest - block.len() + 1
+                } else {
+                    dest
+                };
                 let at = adj.saturating_sub(1).min(self.lines.len());
                 self.lines.insert(at, joined);
                 self.current = at + 1;
@@ -528,7 +593,12 @@ impl Editor {
     }
 
     /// `s/old/new/flags` substitution over the range.
-    fn substitute<W: Write>(&mut self, arg: &str, range: (usize, usize), out: &mut W) -> ComponentResult<bool> {
+    fn substitute<W: Write>(
+        &mut self,
+        arg: &str,
+        range: (usize, usize),
+        out: &mut W,
+    ) -> ComponentResult<bool> {
         let bytes = arg.as_bytes();
         if bytes.is_empty() || bytes[0] != b'/' {
             let _ = writeln!(out, "?");
@@ -573,29 +643,33 @@ impl Editor {
         };
         let global = flags.contains('g');
         let print = flags.contains('p');
-        let nth: Option<usize> = flags.chars().find(|c| c.is_ascii_digit())
+        let nth: Option<usize> = flags
+            .chars()
+            .find(|c| c.is_ascii_digit())
             .and_then(|c| c.to_digit(10).map(|d| d as usize));
         let mut any = false;
         self.checkpoint();
         for ln in range.0..=range.1.min(self.len()) {
             let line = &self.lines[ln - 1];
             let mut count = 0usize;
-            let replaced = re.replace_all(line, |caps: &regex::Captures| {
-                count += 1;
-                if let Some(n) = nth {
-                    if count != n {
+            let replaced = re
+                .replace_all(line, |caps: &regex::Captures| {
+                    count += 1;
+                    if let Some(n) = nth {
+                        if count != n {
+                            return caps[0].to_string();
+                        }
+                    } else if !global && count > 1 {
                         return caps[0].to_string();
                     }
-                } else if !global && count > 1 {
-                    return caps[0].to_string();
-                }
-                // & expands to whole match
-                let mut r = rep.clone();
-                if r.contains('&') {
-                    r = r.replace('&', &caps[0]);
-                }
-                r
-            }).to_string();
+                    // & expands to whole match
+                    let mut r = rep.clone();
+                    if r.contains('&') {
+                        r = r.replace('&', &caps[0]);
+                    }
+                    r
+                })
+                .to_string();
             if replaced != *line {
                 self.lines[ln - 1] = replaced;
                 any = true;

@@ -94,7 +94,8 @@ fn write_and_read_file() {
     {
         let mut inp = Cursor::new(Vec::new());
         let mut out = Cursor::new(Vec::new());
-        e.execute(&format!("w {}", f.display()), &mut inp, &mut out).unwrap();
+        e.execute(&format!("w {}", f.display()), &mut inp, &mut out)
+            .unwrap();
     }
     assert_eq!(std::fs::read_to_string(&f).unwrap(), "line1\nline2\n");
     let mut e2 = Editor::new();
