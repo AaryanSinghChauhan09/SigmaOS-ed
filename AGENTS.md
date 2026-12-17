@@ -28,3 +28,7 @@ cargo fmt --check
 - `/re/` and `?re?` search uses the `regex` crate; commands execute
   against an in-memory line buffer with 1-based line numbers like
   upstream ed.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-ed-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
