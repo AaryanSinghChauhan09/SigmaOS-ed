@@ -1,6 +1,6 @@
 ---
 name: sigmaos-ed-maintenance
-description: Maintain SigmaOS-ed (system): ed(1)-compatible line editor
+description: "Maintain SigmaOS-ed (system): ed(1)-compatible line editor"
 ---
 
 # SigmaOS-ed Maintenance & Parity Skill
