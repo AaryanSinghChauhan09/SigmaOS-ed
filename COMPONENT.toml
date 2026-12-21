@@ -8,7 +8,7 @@ description = "ed(1)-compatible line editor"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["ed", "sigmaos-ed"]
 depends_on = []
 
 [maturity]
