@@ -6,7 +6,7 @@ ed(1)-compatible line editor
 - **Engine:** ed
 - **Tier:** 2
 - **Language:** Rust
-- **Provides:** component
+- **Provides:** `ed`, `sigmaos-ed`
 
 Part of the [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS)
 multi-repository component ecosystem.
