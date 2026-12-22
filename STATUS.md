@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  component
+- Provides:  `ed`, `sigmaos-ed`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
