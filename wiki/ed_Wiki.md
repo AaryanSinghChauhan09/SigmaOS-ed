@@ -6,7 +6,7 @@ ed(1)-compatible line editor
 
 SigmaOS-ed is a SigmaOS component. **Language:** rust · **Tier:** 2 · **Stability:** implemented
 
-**Provides:** `component`
+**Provides:** `ed`, `sigmaos-ed`
 
 **Depends on:** (none)
 
